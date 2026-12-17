@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: synq_pilot
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d synq_pilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/synq_pilot
+      DIRECT_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/synq_pilot
+      AUTH_TOKENS_JSON: '{"dev-alder-feed-token":{"identity":"alder_feed","company_id":"alder","role":"feed"},"dev-birch-feed-token":{"identity":"birch_feed","company_id":"birch","role":"feed"},"dev-alder-ops-token":{"identity":"alder_ops","company_id":"alder","role":"operations"},"dev-alder-finance-token":{"identity":"alder_finance","company_id":"alder","role":"finance"},"dev-birch-ops-token":{"identity":"birch_ops","company_id":"birch","role":"operations"},"dev-birch-finance-token":{"identity":"birch_finance","company_id":"birch","role":"finance"}}'
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python scripts/migrate.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"
