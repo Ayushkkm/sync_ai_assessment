@@ -45,6 +45,17 @@ def get_pool(request: Request) -> ConnectionPool:
     return request.app.state.pool
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    """Service discovery summary for the root URL."""
+    return {
+        "service": "Synq AI Procurement Pilot",
+        "status": "ok",
+        "ready": "/ready",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     """Liveness check."""
