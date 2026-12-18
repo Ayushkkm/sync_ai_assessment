@@ -46,7 +46,7 @@ def main() -> int:
         print(f"Fixture not found: {fixture_path}", file=sys.stderr)
         return 1
 
-    with httpx.Client(base_url=args.base_url, timeout=15.0) as client:
+    with httpx.Client(base_url=args.base_url, timeout=60.0) as client:
         for line_no, raw_line in enumerate(
             fixture_path.read_text(encoding="utf-8").splitlines(), start=1
         ):
